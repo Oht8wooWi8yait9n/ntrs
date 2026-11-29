@@ -1,6 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260011400/downloads/20260011400.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260011366/downloads/APS-MAS26_JLewis.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260011165/downloads/National-Scale%20Landslide%20Forecasting%20for%20Nepal.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260011129/downloads/Jourdan-Hayabusa2026_Bennu%20primordial%20Ar.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://ntrs.nasa.gov/api/citations/20260011082/downloads/APS-DFD2026-CFM-poster-CP.pdf</loc>
     <lastmod>2026-11-22</lastmod>
     <changefreq>monthly</changefreq>
@@ -11,8 +31,33 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260011033/downloads/20261110_PRD2026Moore.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260011024/downloads/Inclination_Based_Aerocapture_Guidance_v2.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260011001/downloads/MSFC%20Manufacturing%20Capabilities_Sept2026.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260010994/downloads/Plant%20Lipid%20Symposium%202026-Blancaflor.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://ntrs.nasa.gov/api/citations/20260010984/downloads/Ray-Andersen.pdf</loc>
     <lastmod>2026-11-22</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260010969/downloads/High%20rate%20cislunar%20optical%20comms%20artemis%20ii.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
   </url>
   <url>
@@ -41,6 +86,11 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260010914/downloads/Manuscript_revised_as_submitted_with%20SI_060126.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://ntrs.nasa.gov/api/citations/20260010907/downloads/Huffman_Thu_US%20GPM%20Status.pdf</loc>
     <lastmod>2026-11-22</lastmod>
     <changefreq>monthly</changefreq>
@@ -48,6 +98,16 @@
   <url>
     <loc>https://ntrs.nasa.gov/api/citations/20260010874/downloads/2026Fall_ARC_HCascadesWR_Presentation_FD-final.pdf</loc>
     <lastmod>2026-11-22</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260010864/downloads/2026Fall_MSFC_SCDisasters_Presentation_FD-Final.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260010827/downloads/2026Fall_Virtual_MontanaEco_Presentation_FD-final.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
   </url>
   <url>
@@ -61,8 +121,23 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260010814/downloads/2026Fall_JPL_SRIWildlandFires_Presentation_FD.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260010803/downloads/Supplemental%20document%201%20STRIVES.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://ntrs.nasa.gov/api/citations/20260010799/downloads/FOOT-Nov9.pdf</loc>
     <lastmod>2026-11-22</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260010787/downloads/2026Fall_GSFC_RISoundWater_Presentation_FD-Final.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
   </url>
   <url>
@@ -161,8 +236,18 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260010566/downloads/LNazarenkoEnvironResClimDistinctReprint.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://ntrs.nasa.gov/api/citations/20260010562/downloads/FTornowACPClosedtoOpenReprintSupp.pdf</loc>
     <lastmod>2026-11-22</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260010549/downloads/TMP%20for%20Space%20Nuclear%20Systems%20TM%20FINAL.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
   </url>
   <url>
@@ -226,8 +311,18 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260010490/downloads/Malawi%20Clean%20Air%20Summit%202026.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://ntrs.nasa.gov/api/citations/20260010487/downloads/IEEE_RISC_2026_paper_37.pdf</loc>
     <lastmod>2026-11-08</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260010476/downloads/CW_PFAS%20Investigation%20Addendum%20Report_Final_r0.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
   </url>
   <url>
@@ -251,6 +346,11 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260010454/downloads/JJagermeyrCommunEarthEnvironTargetedReprint.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://ntrs.nasa.gov/api/citations/20260010451/downloads/NEBP%20Frontiers%20article.pdf</loc>
     <lastmod>2026-11-08</lastmod>
     <changefreq>monthly</changefreq>
@@ -258,6 +358,11 @@
   <url>
     <loc>https://ntrs.nasa.gov/api/citations/20260010430/downloads/FIRMS%202G_V3.pdf</loc>
     <lastmod>2026-11-15</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260010416/downloads/2026_11_04_metagenomics_qa_regberg2.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
   </url>
   <url>
@@ -328,6 +433,11 @@
   <url>
     <loc>https://ntrs.nasa.gov/api/citations/20260010320/downloads/D2_1410_Kroodsma_CoSMIRH_CoSSIR.pdf</loc>
     <lastmod>2026-11-08</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260010311/downloads/2026_11_03_Metagenomics_JSC_Overview_Regbergv2.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
   </url>
   <url>
@@ -408,6 +518,11 @@
   <url>
     <loc>https://ntrs.nasa.gov/api/citations/20260010204/downloads/FloresGovea_APSDPP_ARCTRON_Poster.pdf</loc>
     <lastmod>2026-11-15</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260010196/downloads/Development%20of%20scatter%20light%20Poster.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
   </url>
   <url>
@@ -601,6 +716,11 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260009993/downloads/Painemal2026_ICWG.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://ntrs.nasa.gov/api/citations/20260009982/downloads/AMT%20Workshop%202026%20PCRTM%20poster.pdf</loc>
     <lastmod>2026-11-08</lastmod>
     <changefreq>monthly</changefreq>
@@ -638,6 +758,11 @@
   <url>
     <loc>https://ntrs.nasa.gov/api/citations/20260009953/downloads/PCC_Upgrade_Technical_Paper_10_16_%2026.pdf</loc>
     <lastmod>2026-11-22</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260009950/downloads/Linear%20vs%20%20Non-linear%20Models%20supplemental.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
   </url>
   <url>
@@ -893,6 +1018,11 @@
   <url>
     <loc>https://ntrs.nasa.gov/api/citations/20260009755/downloads/manuscript_final_egusphere_2026_1348.pdf</loc>
     <lastmod>2026-11-08</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260009749/downloads/poster-DDalle-CAPE-agentic%203.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
   </url>
   <url>
@@ -1316,6 +1446,11 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260009414/downloads/Kundu_2026_ApJ_1008_215.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://ntrs.nasa.gov/api/citations/20260009413/downloads/LSSW_7Oct2026_Evans_A2_Astronaut%20Training_rev1.pdf</loc>
     <lastmod>2026-11-08</lastmod>
     <changefreq>monthly</changefreq>
@@ -1656,6 +1791,11 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260009129/downloads/NASA-CR-20260009129.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://ntrs.nasa.gov/api/citations/20260009120/downloads/RPS%20SMT%20Overview%20OPAG%202026-09-23.pdf</loc>
     <lastmod>2026-11-08</lastmod>
     <changefreq>monthly</changefreq>
@@ -1781,6 +1921,11 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260009050/downloads/Yoon_etal_SWOT_GRL_new_SI_final1.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://ntrs.nasa.gov/api/citations/20260009049/downloads/Accident%20Tolerant%20Fuel%20UN%20doped%20with%20SiC.pdf</loc>
     <lastmod>2026-11-08</lastmod>
     <changefreq>monthly</changefreq>
@@ -1826,6 +1971,11 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260009024/downloads/Lunningetal_Symposium13_2026b.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://ntrs.nasa.gov/api/citations/20260009019/downloads/LNazarenkoEnvironResClimRegionalReprint.pdf</loc>
     <lastmod>2026-11-08</lastmod>
     <changefreq>monthly</changefreq>
@@ -1848,6 +1998,11 @@
   <url>
     <loc>https://ntrs.nasa.gov/api/citations/20260009005/downloads/Douglas_MDA_PMPB26.pdf</loc>
     <lastmod>2026-11-08</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260009001/downloads/Lunningetal_Symposium13_2026a_final.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
   </url>
   <url>
@@ -3751,6 +3906,11 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260004893/downloads/Lechte%20et%20al%202026.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://ntrs.nasa.gov/api/citations/20260004728/downloads/IAC%202026%20-%20BLEO%20biosensor%20tech%20-%20SergioSM.pdf</loc>
     <lastmod>2026-11-08</lastmod>
     <changefreq>monthly</changefreq>
@@ -3848,6 +4008,11 @@
   <url>
     <loc>https://ntrs.nasa.gov/api/citations/20260002973/downloads/Photonic_Radar_GRSL_20260410.pdf</loc>
     <lastmod>2026-11-08</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://ntrs.nasa.gov/api/citations/20260002919/downloads/main.pdf</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
   </url>
   <url>
