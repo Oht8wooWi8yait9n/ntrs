@@ -1,4 +1,5 @@
 https://ntrs.nasa.gov/api/citations/20260010930/downloads/sciadvadt7480-3.pdf
+https://ntrs.nasa.gov/api/citations/20260010665/downloads/Preprint%20-%20SWV%20-%20F%20Li.pdf
 https://ntrs.nasa.gov/api/citations/20260009930/downloads/earth-06-00130.pdf
 https://ntrs.nasa.gov/api/citations/20260009880/downloads/Source-specific%20VOCs2.pdf
 https://ntrs.nasa.gov/api/citations/20260009866/downloads/Seasonal%20variations2.pdf
@@ -3179,6 +3180,7 @@ https://ntrs.nasa.gov/api/citations/20250009389/downloads/Best_Practices_for_ACS
 https://ntrs.nasa.gov/api/citations/20250009377/downloads/Advancements%20in%20Satellite-based%202.pdf
 https://ntrs.nasa.gov/api/citations/20250009373/downloads/TM_DesignedAdhesion_Sept.pdf
 https://ntrs.nasa.gov/api/citations/20250009371/downloads/2025Sum_ARC_HarrisCountyHAQ_TechPaper_FD-final.pdf
+https://ntrs.nasa.gov/api/citations/20250009369/downloads/SLWCS_Vortex_Part2_2026.pdf
 https://ntrs.nasa.gov/api/citations/20250009368/downloads/human-robot-teaming-2025-09-26.pdf
 https://ntrs.nasa.gov/api/citations/20250009361/downloads/Waxman_1018634_2_merged_1753243684_small.pdf
 https://ntrs.nasa.gov/api/citations/20250009360/downloads/TIF_revised_version.pdf
@@ -4187,6 +4189,7 @@ https://ntrs.nasa.gov/api/citations/20250006280/downloads/ICES-2025-3%20Presenta
 https://ntrs.nasa.gov/api/citations/20250006277/downloads/ICES-25-096%20LR%20update%203.pdf
 https://ntrs.nasa.gov/api/citations/20250006275/downloads/NEPP-ETW%20Exploration%20Toilet%20update%202.pdf
 https://ntrs.nasa.gov/api/citations/20250006273/downloads/ICES-2025-402.pdf
+https://ntrs.nasa.gov/api/citations/20250006270/downloads/LSCS_Vortex_Part-1_2026.pdf
 https://ntrs.nasa.gov/api/citations/20250006269/downloads/NASA_EDGE_ASM_2025_poster_48x56.pdf
 https://ntrs.nasa.gov/api/citations/20250006267/downloads/Development_Of_2-7P_CRM-HL_Ertsgaard_REV-A.pdf
 https://ntrs.nasa.gov/api/citations/20250006266/downloads/ICES_Mars_Presentation.pdf
