@@ -18,12 +18,13 @@ Outputs:
   - ntrs_pdf_all.xml (Flat Historical PDFs for Onyx Web Connector, modern excluded)
   - ntrs_pdf_complete.xml.gz (Flat Complete Full-Text PDFs 1914-present)
   - ntrs_citations_sitemap.xml (Citations Sitemap Index)
-  - sitemaps/citations/ntrs_citations_1.xml ... 7.xml (50k URLs each)
+  - sitemaps/citations/ntrs_citations_1.xml ... 8.xml (Fixed chronological year shards, <=50k URLs each)
   - ntrs_citations_all.xml (Flat All Citations)
   - ntrs_all.xml.gz (Unified Flat All Records: All PDFs + Citations)
   - Plain-text URL lists (.txt)
 """
 
+import io
 import os
 import re
 import gzip
@@ -38,6 +39,99 @@ NTRS_API_SEARCH = "https://ntrs.nasa.gov/api/citations/search"
 NTRS_SITEMAP_INDEX = "https://ntrs.nasa.gov/sitemap.xml"
 PDF_CHUNK_SIZE = 20000  # 20k URLs per sitemap (~24h embedding window in Onyx)
 CITATIONS_CHUNK_SIZE = 50000
+
+# Fixed chronological year-prefix bounds for citation shards (each well under 50k URLs).
+# Prevents cross-shard cascade diffs and false <lastmod> re-stamps when NASA adds new
+# citations or withdraws historical records.
+CITATION_SHARD_BOUNDS = [
+    (0, 1970),      # Shard 1: <=1970 (~39.4k URLs)
+    (1971, 1978),   # Shard 2: 1971-1978 (~44.5k URLs)
+    (1979, 1984),   # Shard 3: 1979-1984 (~38.2k URLs)
+    (1985, 1989),   # Shard 4: 1985-1989 (~38.6k URLs)
+    (1990, 1994),   # Shard 5: 1990-1994 (~42.8k URLs)
+    (1995, 2005),   # Shard 6: 1995-2005 (~42.8k URLs)
+    (2006, 2019),   # Shard 7: 2006-2019 (~38.6k URLs)
+    (2020, 9999),   # Shard 8: 2020+ (~21.4k URLs, ~28.6k headroom)
+]
+
+
+def write_deterministic_gzip(filepath, text_bytes):
+    """Write gzip file with mtime=0 and only touch disk if compressed bytes changed."""
+    buf = io.BytesIO()
+    with gzip.GzipFile(filename="", mode="wb", fileobj=buf, mtime=0, compresslevel=6) as gz:
+        gz.write(text_bytes)
+    gz_bytes = buf.getvalue()
+    if os.path.exists(filepath):
+        try:
+            with open(filepath, "rb") as f:
+                if f.read() == gz_bytes:
+                    return False
+        except Exception:
+            pass
+    os.makedirs(os.path.dirname(filepath) or ".", exist_ok=True)
+    with open(filepath, "wb") as f:
+        f.write(gz_bytes)
+    return True
+
+
+def load_url_set(filepath):
+    """Load existing plain-text URL list into a set (empty set if missing)."""
+    if not os.path.exists(filepath):
+        return set()
+    try:
+        with open(filepath, "r", encoding="utf-8") as f:
+            return {line.strip() for line in f if line.strip()}
+    except Exception:
+        return set()
+
+
+def extract_lastmods_from_xml(filepath):
+    """Extract {url: lastmod} mapping from an existing XML or XML.gz sitemap."""
+    if not os.path.exists(filepath):
+        return {}
+    try:
+        if filepath.endswith(".gz"):
+            with gzip.open(filepath, "rt", encoding="utf-8") as f:
+                content = f.read()
+        else:
+            with open(filepath, "r", encoding="utf-8") as f:
+                content = f.read()
+        return dict(re.findall(r'<loc>([^<]+)</loc>\s*<lastmod>([^<]+)</lastmod>', content))
+    except Exception:
+        return {}
+
+
+def partition_citation_shards(citation_urls):
+    """Assign citation URLs into fixed chronological year-prefix shards (no cross-shard cascade).
+    If any bucket ever exceeds CITATIONS_CHUNK_SIZE (50,000), split it cleanly ascending."""
+    buckets = [[] for _ in CITATION_SHARD_BOUNDS]
+    for url in citation_urls:
+        cid = url.rstrip("/").split("/")[-1]
+        try:
+            yr = int(cid[:4]) if len(cid) >= 4 else 0
+        except ValueError:
+            yr = 0
+        placed = False
+        for idx, (lo, hi) in enumerate(CITATION_SHARD_BOUNDS):
+            if lo <= yr <= hi:
+                buckets[idx].append(url)
+                placed = True
+                break
+        if not placed:
+            buckets[-1].append(url)
+
+    shards = []
+    for bucket in buckets:
+        if not bucket:
+            continue
+        if len(bucket) <= CITATIONS_CHUNK_SIZE:
+            shards.append(bucket)
+        else:
+            # Overflow safeguard: sort ascending so older 50k URLs freeze and newer ones spill forward
+            asc = sorted(bucket)
+            for i in range(0, len(asc), CITATIONS_CHUNK_SIZE):
+                shards.append(asc[i:i + CITATIONS_CHUNK_SIZE])
+    return shards
 
 def get_iso_date():
     return datetime.date.today().isoformat()
@@ -143,7 +237,7 @@ def ensure_dates_for_recent_years(pdf_dict, target_year=2026):
         if v[1] >= target_year and len(v) < 3
     ]
     if not missing_cids:
-        return
+        return 0
     print(f"Enriching {len(missing_cids):,} cached {target_year}+ records with precise publication dates...")
     date_map = {}
     for search_field in ["created", "published"]:
@@ -173,6 +267,7 @@ def ensure_dates_for_recent_years(pdf_dict, target_year=2026):
         dt = date_map.get(cid, f"{yr}-01-01")
         pdf_dict[cid] = [val[0], yr, dt]
     print(f"Enrichment complete: {len(missing_cids):,} records updated with date strings.\n")
+    return len(missing_cids)
 
 def step2_harvest_full_text_pdfs(cache_file_gz=None, cache_file_json=None, force_refresh=False):
     """Load cached PDF links from gzip (or JSON) and incrementally harvest new PDFs for recent years."""
@@ -241,15 +336,17 @@ def step2_harvest_full_text_pdfs(cache_file_gz=None, cache_file_json=None, force
         print(f"Incremental check complete: Added {new_count:,} new PDF records (enriched {updated_count:,} existing dates).")
 
         # Ensure all 2026+ records have accurate dates for partitioning
-        ensure_dates_for_recent_years(pdf_dict, target_year=2026)
+        enriched_count = ensure_dates_for_recent_years(pdf_dict, target_year=2026)
 
-        if cache_file_gz:
+        if cache_file_gz and (new_count > 0 or updated_count > 0 or enriched_count > 0):
             try:
-                with gzip.open(cache_file_gz, "wt", encoding="utf-8") as f:
-                    json.dump(pdf_dict, f)
+                payload = json.dumps(pdf_dict, sort_keys=True).encode("utf-8")
+                write_deterministic_gzip(cache_file_gz, payload)
                 print(f"Saved {len(pdf_dict):,} records to gzip cache {cache_file_gz}\n")
             except Exception as e:
                 print(f"Warning: Could not save gzip cache: {e}\n")
+        else:
+            print("No new or updated PDF records; preserving existing gzip cache untouched.\n")
 
         return pdf_dict
 
@@ -291,17 +388,19 @@ def step2_harvest_full_text_pdfs(cache_file_gz=None, cache_file_json=None, force
 
     if cache_file_gz:
         try:
-            with gzip.open(cache_file_gz, "wt", encoding="utf-8") as f:
-                json.dump(pdf_dict, f)
+            payload = json.dumps(pdf_dict, sort_keys=True).encode("utf-8")
+            write_deterministic_gzip(cache_file_gz, payload)
             print(f"Saved {len(pdf_dict):,} PDF links to gzip cache {cache_file_gz}\n")
         except Exception as e:
             print(f"Could not write gzip cache file: {e}\n")
 
     return pdf_dict
 
-def write_urlset_xml(filepath, urls, lastmod, compress=False):
+def write_urlset_xml(filepath, urls, lastmod, compress=False, fallback_lastmods=None):
     """Write standard urlset XML conforming to sitemaps.org (supports gzip compression).
-    Preserves existing files without rewriting if the URL list has not changed."""
+    Preserves existing files without rewriting if the URL list has not changed, and merges
+    any optional global fallback_lastmods (keeping the earliest recorded date per URL) so
+    URLs never lose their original <lastmod> across shard boundaries."""
     actual_path = filepath if (filepath.endswith(".gz") or not compress) else filepath + ".gz"
 
     # Check if existing file has identical URLs to avoid bumping lastmod and polluting git diffs
@@ -321,19 +420,32 @@ def write_urlset_xml(filepath, urls, lastmod, compress=False):
         except Exception:
             pass
 
+    merged_lastmods = dict(existing_lastmods)
+    if fallback_lastmods:
+        for u, dt in fallback_lastmods.items():
+            if u not in merged_lastmods or dt < merged_lastmods[u]:
+                merged_lastmods[u] = dt
+
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ]
+    for u in urls:
+        u_lastmod = merged_lastmods.get(u, lastmod)
+        lines.append("  <url>")
+        lines.append(f"    <loc>{u}</loc>")
+        lines.append(f"    <lastmod>{u_lastmod}</lastmod>")
+        lines.append("    <changefreq>monthly</changefreq>")
+        lines.append("  </url>")
+    lines.append("</urlset>")
+    xml_bytes = ("\n".join(lines) + "\n").encode("utf-8")
+
     os.makedirs(os.path.dirname(actual_path) or ".", exist_ok=True)
-    open_fn = (lambda p: gzip.open(p, "wt", encoding="utf-8")) if (compress or actual_path.endswith(".gz")) else (lambda p: open(p, "w", encoding="utf-8"))
-    with open_fn(actual_path) as f:
-        f.write('<?xml version="1.0" encoding="UTF-8"?>\n')
-        f.write('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
-        for u in urls:
-            u_lastmod = existing_lastmods.get(u, lastmod)
-            f.write("  <url>\n")
-            f.write(f"    <loc>{u}</loc>\n")
-            f.write(f"    <lastmod>{u_lastmod}</lastmod>\n")
-            f.write("    <changefreq>monthly</changefreq>\n")
-            f.write("  </url>\n")
-        f.write("</urlset>\n")
+    if compress or actual_path.endswith(".gz"):
+        write_deterministic_gzip(actual_path, xml_bytes)
+    else:
+        with open(actual_path, "wb") as f:
+            f.write(xml_bytes)
     return actual_path
 
 def write_sitemapindex_xml(filepath, sub_sitemap_urls, lastmod):
@@ -397,6 +509,16 @@ def main():
     historical_pdf_urls = []
     citation_urls = []
 
+    # Load frozen baseline URL sets so previously frozen PDF sitemaps never churn when
+    # NTRS backfills an older 2010-2026 report; newly discovered backfills flow into the
+    # active annual update sitemap (ntrs_pdf_2026.xml, or ntrs_pdf_{current_year}.xml in 2027+).
+    this_year = datetime.date.today().year
+    frozen_modern_urls = load_url_set(os.path.join(base_dir, "ntrs_pdf_modern_urls.txt"))
+    existing_2026_urls = load_url_set(os.path.join(base_dir, "ntrs_pdf_2026_urls.txt"))
+    frozen_annual_urls = {}
+    for past_y in range(2027, this_year):
+        frozen_annual_urls[past_y] = load_url_set(os.path.join(base_dir, f"ntrs_pdf_{past_y}_urls.txt"))
+
     # Sort citations deterministically (newest first)
     sorted_all_ids = sorted(all_citation_ids, reverse=True)
 
@@ -410,10 +532,28 @@ def main():
 
             if year < 2010:
                 historical_pdf_urls.append(pdf_url)
+            elif frozen_modern_urls:
+                # Honor frozen baselines first (zero churn on historical/modern/past-annual snapshots)
+                if pdf_url in frozen_modern_urls:
+                    modern_pdf_urls.append(pdf_url)
+                elif pdf_url in existing_2026_urls:
+                    pdf_2026_urls.append(pdf_url)
+                else:
+                    assigned_past = False
+                    for past_y, url_set in frozen_annual_urls.items():
+                        if pdf_url in url_set:
+                            future_year_urls.setdefault(past_y, []).append(pdf_url)
+                            assigned_past = True
+                            break
+                    if not assigned_past:
+                        # Newly discovered 2010+ PDF -> route to the active annual update sitemap
+                        target_y = max(year, this_year, 2026)
+                        if target_y == 2026:
+                            pdf_2026_urls.append(pdf_url)
+                        else:
+                            future_year_urls.setdefault(target_y, []).append(pdf_url)
             elif year > 2026:
-                if year not in future_year_urls:
-                    future_year_urls[year] = []
-                future_year_urls[year].append(pdf_url)
+                future_year_urls.setdefault(year, []).append(pdf_url)
             elif year == 2026:
                 if date_str >= "2026-09-01":
                     pdf_2026_urls.append(pdf_url)
@@ -500,24 +640,36 @@ def main():
             os.remove(old_p)
             print(f"  Removed obsolete uncompressed file: {obsolete}")
 
-    # 5. Generate Citations Sitemaps (Chunks of 50k)
+    # 5. Generate Citations Sitemaps (Fixed chronological year-prefix shards, <=50k URLs each)
     print("\n=== Step 5: Generating Citations Sitemaps ===")
+    global_cit_lastmods = extract_lastmods_from_xml(os.path.join(base_dir, "ntrs_citations_all.xml"))
     cit_sub_urls = []
-    cit_chunks = [citation_urls[i:i + CITATIONS_CHUNK_SIZE] for i in range(0, len(citation_urls), CITATIONS_CHUNK_SIZE)]
+    cit_chunks = partition_citation_shards(citation_urls)
     for idx, chunk in enumerate(cit_chunks, 1):
         rel_path = f"sitemaps/citations/ntrs_citations_{idx}.xml"
         file_path = os.path.join(base_dir, rel_path)
-        write_urlset_xml(file_path, chunk, today)
+        write_urlset_xml(file_path, chunk, today, fallback_lastmods=global_cit_lastmods)
         raw_url = f"{GITHUB_RAW_BASE}/{rel_path}"
         cit_sub_urls.append(raw_url)
         print(f"  Wrote {rel_path} ({len(chunk):,} URLs)")
+
+    # Clean up obsolete citation shard files if shard count ever shrinks
+    cit_idx = len(cit_chunks) + 1
+    while True:
+        old_cit = os.path.join(base_dir, f"sitemaps/citations/ntrs_citations_{cit_idx}.xml")
+        if os.path.exists(old_cit):
+            os.remove(old_cit)
+            print(f"  Removed obsolete {old_cit}")
+            cit_idx += 1
+        else:
+            break
 
     # Citations Sitemap Index
     write_sitemapindex_xml(os.path.join(base_dir, "ntrs_citations_sitemap.xml"), cit_sub_urls, today)
     print(f"  Wrote ntrs_citations_sitemap.xml ({len(cit_sub_urls)} sub-sitemaps)")
 
     # Unified Flat Citations Sitemap (All 305k Citations for Onyx Web Connector, 43MB)
-    write_urlset_xml(os.path.join(base_dir, "ntrs_citations_all.xml"), citation_urls, today)
+    write_urlset_xml(os.path.join(base_dir, "ntrs_citations_all.xml"), citation_urls, today, fallback_lastmods=global_cit_lastmods)
     print(f"  Wrote ntrs_citations_all.xml ({len(citation_urls):,} URLs)")
 
     # 6. Generate Master Sitemap Index (Modern Baseline + 2026 + Future Annuals + Historical PDFs + Citations)

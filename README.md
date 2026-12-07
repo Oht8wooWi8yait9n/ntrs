@@ -98,4 +98,4 @@ To prevent Onyx from spending days re-crawling ~80,000 modern PDFs every time ne
 
 ## Automation & Maintenance
 
-A GitHub Actions workflow (`.github/workflows/update-sitemap.yml`) runs weekly on Sundays at 04:00 UTC. It queries the NTRS API for newly released technical reports, updates the XML sitemaps, and commits new entries automatically.
+A GitHub Actions workflow (`.github/workflows/update-sitemap.yml`) runs weekly on Sundays at 04:00 UTC. It queries the NTRS API for newly released technical reports, routes post-baseline PDF backfills into the active annual sitemap (`ntrs_pdf_2026.xml` / `ntrs_pdf_{year}.xml`) so `ntrs_pdf_modern.xml` stays frozen, partitions citation shards (`sitemaps/citations/ntrs_citations_1..8.xml`) by fixed chronological year ranges with global `<lastmod>` preservation to prevent cross-shard cascade churn, and writes deterministic `mtime=0` `.gz` outputs so idle weeks produce zero diffs.
