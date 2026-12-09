@@ -39,6 +39,7 @@ NTRS_API_SEARCH = "https://ntrs.nasa.gov/api/citations/search"
 NTRS_SITEMAP_INDEX = "https://ntrs.nasa.gov/sitemap.xml"
 PDF_CHUNK_SIZE = 20000  # 20k URLs per sitemap (~24h embedding window in Onyx)
 CITATIONS_CHUNK_SIZE = 50000
+OFFICE_PDF_DERIVATIVE_RE = re.compile(r"\.(?:pptx?|docx?|xlsx?)\.pdf$", re.IGNORECASE)
 
 # Fixed chronological year-prefix bounds for citation shards (each well under 50k URLs).
 # Prevents cross-shard cascade diffs and false <lastmod> re-stamps when NASA adds new
@@ -199,6 +200,26 @@ def step1_fetch_all_citation_ids(base_dir=None):
     print(f"Step 1 Complete: Extracted {len(all_ids):,} total unique citation IDs in {dt:.2f}s.\n")
     return all_ids
 
+def resolve_download_url(pdf_url, orig_url):
+    """For newly discovered double-extension Office-to-PDF derivatives (.pptx.pdf, .docx.pdf, etc.),
+    probe via streamed GET (NASA STI's presigned S3 URLs reject HEAD with HTTP 403) and fall
+    back to `links.original` when the converted PDF returns HTTP 404 NoSuchKey."""
+    if not orig_url or orig_url == pdf_url or not OFFICE_PDF_DERIVATIVE_RE.search(pdf_url):
+        return pdf_url
+    try:
+        with requests.get(pdf_url, allow_redirects=True, stream=True, timeout=15) as r:
+            if r.status_code == 200:
+                return pdf_url
+            if r.status_code == 404:
+                with requests.get(orig_url, allow_redirects=True, stream=True, timeout=15) as r_orig:
+                    if r_orig.status_code == 200:
+                        print(f"  [fallback] Broken STI Office PDF (404), using original: {orig_url}")
+                        return orig_url
+    except Exception as e:
+        print(f"  [warn] Could not probe Office PDF derivative {pdf_url}: {e}")
+    return pdf_url
+
+
 def query_partition(item):
     name, body, year = item
     max_retries = 3
@@ -212,14 +233,17 @@ def query_partition(item):
                     cid = str(doc.get("id", ""))
                     downloads = doc.get("downloads", [])
                     for d in downloads:
-                        pdf_rel = d.get("links", {}).get("pdf")
+                        links = d.get("links", {})
+                        pdf_rel = links.get("pdf")
                         if pdf_rel and pdf_rel.endswith(".pdf"):
                             full_url = f"https://ntrs.nasa.gov{pdf_rel}"
+                            orig_rel = links.get("original")
+                            orig_url = f"https://ntrs.nasa.gov{orig_rel}" if orig_rel else ""
                             pub_dt = doc.get("published")
                             dis_dt = doc.get("distributionDate")
                             cre_dt = doc.get("created")
                             date_str = (pub_dt or dis_dt or cre_dt or f"{year}-01-01")[:10]
-                            extracted.append((cid, full_url, year, date_str))
+                            extracted.append((cid, full_url, orig_url, year, date_str))
                             break
                 return extracted
             elif r.status_code == 429:
@@ -318,22 +342,27 @@ def step2_harvest_full_text_pdfs(cache_file_gz=None, cache_file_json=None, force
 
         new_count = 0
         updated_count = 0
+        fallback_count = 0
         with ThreadPoolExecutor(max_workers=4) as ex:
             for batch in ex.map(query_partition, inc_tasks):
-                for cid, pdf_url, year, date_str in batch:
+                for cid, pdf_url, orig_url, year, date_str in batch:
                     if cid not in pdf_dict:
-                        pdf_dict[cid] = [pdf_url, year, date_str]
+                        resolved_url = resolve_download_url(pdf_url, orig_url)
+                        if resolved_url != pdf_url:
+                            fallback_count += 1
+                        pdf_dict[cid] = [resolved_url, year, date_str]
                         new_count += 1
                     else:
                         entry = pdf_dict[cid]
                         if len(entry) < 3:
-                            pdf_dict[cid] = [pdf_url, year, date_str]
+                            pdf_dict[cid] = [entry[0], entry[1], date_str]
                             updated_count += 1
                         elif date_str and entry[2] < date_str:
-                            pdf_dict[cid] = [pdf_url, year, date_str]
+                            pdf_dict[cid] = [entry[0], entry[1], date_str]
                             updated_count += 1
 
-        print(f"Incremental check complete: Added {new_count:,} new PDF records (enriched {updated_count:,} existing dates).")
+        fb_note = f", {fallback_count:,} Office-PDF 404 fallbacks to original" if fallback_count else ""
+        print(f"Incremental check complete: Added {new_count:,} new PDF records (enriched {updated_count:,} existing dates{fb_note}).")
 
         # Ensure all 2026+ records have accurate dates for partitioning
         enriched_count = ensure_dates_for_recent_years(pdf_dict, target_year=2026)
@@ -379,9 +408,10 @@ def step2_harvest_full_text_pdfs(cache_file_gz=None, cache_file_json=None, force
 
     with ThreadPoolExecutor(max_workers=8) as ex:
         for batch in ex.map(query_partition, tasks):
-            for cid, pdf_url, year, date_str in batch:
+            for cid, pdf_url, orig_url, year, date_str in batch:
                 if cid not in pdf_dict:
-                    pdf_dict[cid] = [pdf_url, year, date_str]
+                    resolved_url = resolve_download_url(pdf_url, orig_url) if year >= 2026 else pdf_url
+                    pdf_dict[cid] = [resolved_url, year, date_str]
 
     dt = time.time() - t0
     print(f"Step 2 Complete: Harvested {len(pdf_dict):,} citations with direct PDF links in {dt:.2f}s.\n")
