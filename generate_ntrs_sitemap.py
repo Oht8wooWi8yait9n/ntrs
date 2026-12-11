@@ -39,7 +39,7 @@ NTRS_API_SEARCH = "https://ntrs.nasa.gov/api/citations/search"
 NTRS_SITEMAP_INDEX = "https://ntrs.nasa.gov/sitemap.xml"
 PDF_CHUNK_SIZE = 20000  # 20k URLs per sitemap (~24h embedding window in Onyx)
 CITATIONS_CHUNK_SIZE = 50000
-OFFICE_PDF_DERIVATIVE_RE = re.compile(r"\.(?:pptx?|docx?|xlsx?)\.pdf$", re.IGNORECASE)
+OFFICE_PDF_DERIVATIVE_RE = re.compile(r"\.(?:pptx?|docx?|xlsx?|rtf|odp|odt)\.pdf$", re.IGNORECASE)
 
 # Fixed chronological year-prefix bounds for citation shards (each well under 50k URLs).
 # Prevents cross-shard cascade diffs and false <lastmod> re-stamps when NASA adds new
