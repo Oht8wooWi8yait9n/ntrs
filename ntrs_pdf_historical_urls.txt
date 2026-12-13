@@ -3014,7 +3014,7 @@ https://ntrs.nasa.gov/api/citations/20110008061/downloads/20110008061.pdf
 https://ntrs.nasa.gov/api/citations/20110008036/downloads/20110008036.pdf
 https://ntrs.nasa.gov/api/citations/20110007970/downloads/20110007970.pdf
 https://ntrs.nasa.gov/api/citations/20110007962/downloads/20110007962.pdf
-https://ntrs.nasa.gov/api/citations/20110007927/downloads/TM-2005-213137SUPPL1.xls.pdf
+https://ntrs.nasa.gov/api/citations/20110007927/downloads/TM-2005-213137SUPPL1.xls
 https://ntrs.nasa.gov/api/citations/20110007885/downloads/20110007885.pdf
 https://ntrs.nasa.gov/api/citations/20110007821/downloads/20110007821.pdf
 https://ntrs.nasa.gov/api/citations/20110007820/downloads/20110007820.pdf
